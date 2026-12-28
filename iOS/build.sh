@@ -9,7 +9,7 @@ swiftc -parse-as-library -sdk "$SDK" -target arm64-apple-ios16.0 -O \
   -o Payload/H4Browser.app/H4Browser main.swift
 ibtool --compile Payload/H4Browser.app/LaunchScreen.storyboardc LaunchScreen.storyboard
 cp Info.plist Payload/H4Browser.app/Info.plist
-cp home.html devtools.js better.js Payload/H4Browser.app/
+cp home.html devtools.js better.js identity.js Payload/H4Browser.app/
 cp AppIcon*.png Payload/H4Browser.app/
 printf 'APPL????' > Payload/H4Browser.app/PkgInfo
 zip -r H4Better-iOS-unsigned.ipa Payload

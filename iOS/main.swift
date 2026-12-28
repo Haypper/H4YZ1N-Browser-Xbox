@@ -12,7 +12,7 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     let webView: WKWebView
     @Published var loading = true
     @Published var controllerName: String? = nil
-    @Published var uaMode: String = UserDefaults.standard.string(forKey: "h4_ua") ?? "xbox"
+    @Published var uaMode: String = UserDefaults.standard.string(forKey: "h4_ua") ?? "tv"
 
     override init() {
         let config = WKWebViewConfiguration()
@@ -23,7 +23,11 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
 
         // Injeta o Better Cloud no inicio de toda pagina do xbox.com
         if let url = Bundle.main.url(forResource: "better", withExtension: "js"),
-           let js = try? String(contentsOf: url, encoding: .utf8) {
+           var js = try? String(contentsOf: url, encoding: .utf8) {
+            if let iurl = Bundle.main.url(forResource: "identity", withExtension: "js"),
+               let ijs = try? String(contentsOf: iurl, encoding: .utf8) {
+                js = "if (/Tizen|SMART-TV/i.test(navigator.userAgent)) {\n" + ijs + "\n}\n" + js
+            }
             let wrapped = """
             (function(){ try {
               var ua = navigator.userAgent || '';
