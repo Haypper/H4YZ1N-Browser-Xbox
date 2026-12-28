@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H4Browser — Início</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#05070d;color:#e8f5e9;font-family:Segoe UI,system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(900px 500px at 15% -10%,rgba(16,124,16,.45),transparent),radial-gradient(800px 500px at 90% 0,rgba(124,58,237,.35),transparent)}
+.wrap{max-width:1100px;margin:0 auto;padding:6vh 4vw}
+.logo{font-size:44px;font-weight:900;letter-spacing:1px}.logo b{color:#52b043}.logo span{color:#a78bfa}
+.sub{color:#9fb3a8;margin:6px 0 28px;font-size:18px}
+form{display:flex;gap:10px}input{flex:1;padding:16px 20px;font-size:20px;border-radius:14px;border:2px solid #1f3d24;background:#0b1110;color:#fff;outline:none}
+input:focus{border-color:#52b043}button{padding:16px 26px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#107c10;color:#fff;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:34px}
+.card{display:block;padding:26px 20px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(82,176,67,.35);color:#fff;text-decoration:none;font-size:20px;font-weight:700}
+.card small{display:block;color:#9fb3a8;font-weight:400;font-size:14px;margin-top:6px}
+.card:focus,.card:hover{border-color:#52b043;background:rgba(16,124,16,.25);outline:3px solid #52b043}
+#sup{margin-top:30px;background:rgba(0,0,0,.4);border:1px solid #233;border-radius:14px;padding:16px 20px;font-family:Consolas,monospace;font-size:15px;line-height:1.7;white-space:pre-wrap}
+.foot{margin-top:22px;color:#5f7268;font-size:14px}
+</style></head><body><div class="wrap">
+<div class="logo"><b>H4</b>Browser <span>iOS</span></div>
+<div class="sub">Navegador gamer do H4YZ1N — toque num atalho ou busca acima.</div>
+<form id="f"><input id="q" placeholder="Buscar ou digitar endereço..." autocomplete="off"><button>IR</button></form>
+<div class="grid">
+<a class="card" href="https://www.xbox.com/pt-BR/play">🎮 Xbox Cloud<small>xbox.com/play</small></a>
+<a class="card" href="https://www.youtube.com">▶️ YouTube<small>vídeos</small></a>
+<a class="card" href="https://www.google.com">🔎 Google<small>busca</small></a>
+<a class="card" href="https://github.com/Haypper">🐙 GitHub<small>Haypper</small></a>
+<a class="card" href="https://www.twitch.tv">🟣 Twitch<small>lives</small></a>
+<a class="card" href="https://www.xbox.com/pt-BR">🟢 Xbox<small>site oficial</small></a>
+</div>
+<div id="sup">Detectando suporte do motor...</div>
+<div class="foot">© H4YZ1N · @XzFelipeZs — motor WebKit do iOS; RAM/JIT limitados pelo iOS.</div>
+</div><script>
+document.getElementById('f').onsubmit=function(e){e.preventDefault();var v=document.getElementById('q').value.trim();if(!v)return;
+ if(/^https?:\/\//i.test(v))location.href=v;else if(/^[\w-]+(\.[\w-]+)+/.test(v))location.href='https://'+v;
+ else location.href='https://www.google.com/search?q='+encodeURIComponent(v);};
+function wasm(){try{return typeof WebAssembly!=='undefined'&&WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0]));}catch(e){return false}}
+function simd(){try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]));}catch(e){return false}}
+var gl2=false;try{gl2=!!document.createElement('canvas').getContext('webgl2')}catch(e){}
+document.getElementById('sup').textContent=
+ 'WebAssembly: '+(wasm()?'SIM':'NAO')+'   SIMD: '+(simd()?'SIM':'NAO')+'   Threads/SharedArrayBuffer: '+(typeof SharedArrayBuffer!=='undefined'?'SIM':'NAO')+'\n'+
+ 'WebGL2: '+(gl2?'SIM':'NAO')+'   Nucleos (hardwareConcurrency): '+(navigator.hardwareConcurrency||'?')+'   deviceMemory: '+(navigator.deviceMemory?navigator.deviceMemory+' GB':'nao exposto')+'\n'+
+ 'Tela: '+screen.width+'x'+screen.height+'   UA: '+navigator.userAgent;
+</script></body></html>
