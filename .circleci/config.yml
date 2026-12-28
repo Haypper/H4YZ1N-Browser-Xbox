@@ -1,0 +1,17 @@
+version: 2.1
+jobs:
+  build-ios:
+    macos:
+      xcode: 15.4.0
+    resource_class: macos.m1.medium.gen1
+    steps:
+      - checkout
+      - run:
+          name: Compilar IPA sem assinatura
+          command: bash iOS/build.sh
+      - store_artifacts:
+          path: iOS/H4Browser-iOS-unsigned.ipa
+workflows:
+  build:
+    jobs:
+      - build-ios
