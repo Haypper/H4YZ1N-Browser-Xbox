@@ -1,0 +1,10 @@
+trigger:
+  branches:
+    include: [main]
+pool:
+  vmImage: macOS-latest
+steps:
+  - script: bash iOS/build.sh
+    displayName: Compilar IPA sem assinatura
+  - publish: iOS/H4Browser-iOS-unsigned.ipa
+    artifact: H4Browser-iOS-IPA
