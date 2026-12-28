@@ -7,4 +7,4 @@ workflows:
       - name: Compilar IPA sem assinatura
         script: bash iOS/build.sh
     artifacts:
-      - iOS/H4Browser-iOS-unsigned.ipa
+      - iOS/H4Better-iOS-unsigned.ipa
