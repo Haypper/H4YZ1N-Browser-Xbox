@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+ xmlns:mp="http://schemas.microsoft.com/appx/2014/phone/manifest"
+ xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+ IgnorableNamespaces="uap mp">
+ <Identity Name="H4YZ1N.H4Browser" Publisher="CN=H4YZ1N" Version="1.0.0.0"/>
+ <mp:PhoneIdentity PhoneProductId="b7e2a91c-4d3f-4a8e-9c1b-2f5d6a7e8b90" PhonePublisherId="00000000-0000-0000-0000-000000000000"/>
+ <Properties>
+  <DisplayName>H4Browser</DisplayName>
+  <PublisherDisplayName>H4YZ1N</PublisherDisplayName>
+  <Logo>Assets\StoreLogo.png</Logo>
+ </Properties>
+ <Dependencies>
+  <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0"/>
+ </Dependencies>
+ <Resources><Resource Language="pt-BR"/></Resources>
+ <Applications>
+  <Application Id="App" Executable="$targetnametoken$.exe" EntryPoint="H4Browser.App">
+  <uap:VisualElements DisplayName="H4Browser" Square150x150Logo="Assets\Square150x150Logo.png"
+   Square44x44Logo="Assets\Square44x44Logo.png" Description="Navegador gamer para Xbox por H4YZ1N @XzFelipeZs"
+   BackgroundColor="#05070D">
+   <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"/>
+   <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#05070D"/>
+  </uap:VisualElements>
+   <Extensions>
+   </Extensions>
+  </Application>
+ </Applications>
+ <Capabilities><Capability Name="internetClient"/></Capabilities>
+</Package>
