@@ -89,9 +89,10 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     }
 
     static let uaXbox = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edge/44.18363.8131"
+    static let uaIPhone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
     static let uaTV = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 10.0) AppleWebKit/537.36 (KHTML, like Gecko) 130.0.6723.116/10.0 TV Safari/537.36"
     func applyUA(reload: Bool = true) {
-        webView.customUserAgent = uaMode == "tv" ? Self.uaTV : Self.uaXbox
+        webView.customUserAgent = uaMode == "tv" ? Self.uaTV : (uaMode == "iphone" ? Self.uaIPhone : Self.uaXbox)
         UserDefaults.standard.set(uaMode, forKey: "h4_ua")
         if reload { loadPlay() }
     }
@@ -100,13 +101,14 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
             webView.evaluateJavaScript("window.__H4_NATIVE_PAD=null;", completionHandler: nil); return
         }
         func b(_ v: Float) -> String { "{pressed:\(v > 0.35),touched:\(v > 0.1),value:\(v)}" }
-        let btns = [g.buttonA.value,g.buttonB.value,g.buttonX.value,g.buttonY.value,
+        let btns: [Float] = [g.buttonA.value,g.buttonB.value,g.buttonX.value,g.buttonY.value,
                     g.leftShoulder.value,g.rightShoulder.value,g.leftTrigger.value,g.rightTrigger.value,
                     g.buttonOptions?.value ?? 0,g.buttonMenu.value,
                     g.leftThumbstickButton?.value ?? 0,g.rightThumbstickButton?.value ?? 0,
                     g.dpad.up.value,g.dpad.down.value,g.dpad.left.value,g.dpad.right.value,
                     g.buttonHome?.value ?? 0]
-        let js = "window.__H4_NATIVE_PAD={id:'Xbox Wireless Controller (H4YZ1N)',index:0,connected:true,mapping:'standard',timestamp:performance.now(),axes:[\(g.leftThumbstick.xAxis.value),\(-g.leftThumbstick.yAxis.value),\(g.rightThumbstick.xAxis.value),\(-g.rightThumbstick.yAxis.value)],buttons:[\(btns.map{b($0)}.joined(separator: ","))]};"
+        let btnStr: String = btns.map { b($0) }.joined(separator: ",")
+        let js: String = "window.__H4_NATIVE_PAD={id:'Xbox Wireless Controller (H4YZ1N)',index:0,connected:true,mapping:'standard',timestamp:performance.now(),axes:[\(g.leftThumbstick.xAxis.value),\(-g.leftThumbstick.yAxis.value),\(g.rightThumbstick.xAxis.value),\(-g.rightThumbstick.yAxis.value)],buttons:[\(btnStr)]};"
         webView.evaluateJavaScript(js, completionHandler: nil)
     }
     func playBoot() {
@@ -169,8 +171,8 @@ struct ContentView: View {
                         Button("Play") { model.loadPlay() }
                         Button("Consoles") { model.loadConsoles() }
                         Button("Recarregar") { model.webView.reload() }
-                        Button(model.uaMode == "tv" ? "UA: TV Samsung" : "UA: Xbox") {
-                            model.uaMode = model.uaMode == "tv" ? "xbox" : "tv"
+                        Button(model.uaMode == "tv" ? "UA: TV Samsung" : (model.uaMode == "iphone" ? "UA: iPhone 14" : "UA: Xbox")) {
+                            model.uaMode = model.uaMode == "tv" ? "xbox" : (model.uaMode == "xbox" ? "iphone" : "tv")
                             model.applyUA()
                         }
                         if let c = model.controllerName {
