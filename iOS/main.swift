@@ -24,6 +24,20 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         config.defaultWebpagePreferences.allowsContentJavaScript = true
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
 
+        // Ponte nativa de controle Bluetooth (GCController -> navigator.getGamepads)
+        let padJS = """
+        (function(){ if(window.__H4_PAD_BRIDGE__) return; window.__H4_PAD_BRIDGE__=true;
+          window.__H4_NATIVE_PAD=null;
+          var orig=navigator.getGamepads?navigator.getGamepads.bind(navigator):function(){return[];};
+          navigator.getGamepads=function(){
+            var real=[]; try{real=orig()||[];}catch(e){}
+            for(var i=0;i<real.length;i++){ if(real[i]&&real[i].connected) return real; }
+            if(window.__H4_NATIVE_PAD) return [window.__H4_NATIVE_PAD,null,null,null];
+            return real;
+          };
+        })();
+        """
+        config.userContentController.addUserScript(WKUserScript(source: padJS, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         // Sons: clique em qualquer botao/aba do painel toca click.wav
         let clickJS = "document.addEventListener('click',function(e){try{var t=e.target;if(t.closest('button,.bx-tab,[role=button],a,input,select')){window.webkit.messageHandlers.h4sound.postMessage('click');}}catch(_){}},true);"
         config.userContentController.addUserScript(WKUserScript(source: clickJS, injectionTime: .atDocumentEnd, forMainFrameOnly: false))
@@ -70,7 +84,7 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
             self?.controllerName = GCController.controllers().first?.vendorName
         }
         controllerName = GCController.controllers().first?.vendorName
-
+        Timer.scheduledTimer(withTimeInterval: 1.0/30.0, repeats: true) { [weak self] _ in self?.pushPad() }
         loadPlay()
     }
 
@@ -80,6 +94,20 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         webView.customUserAgent = uaMode == "tv" ? Self.uaTV : Self.uaXbox
         UserDefaults.standard.set(uaMode, forKey: "h4_ua")
         if reload { loadPlay() }
+    }
+    func pushPad() {
+        guard let c = GCController.controllers().first, let g = c.extendedGamepad else {
+            webView.evaluateJavaScript("window.__H4_NATIVE_PAD=null;", completionHandler: nil); return
+        }
+        func b(_ v: Float) -> String { "{pressed:\(v > 0.35),touched:\(v > 0.1),value:\(v)}" }
+        let btns = [g.buttonA.value,g.buttonB.value,g.buttonX.value,g.buttonY.value,
+                    g.leftShoulder.value,g.rightShoulder.value,g.leftTrigger.value,g.rightTrigger.value,
+                    g.buttonOptions?.value ?? 0,g.buttonMenu.value,
+                    g.leftThumbstickButton?.value ?? 0,g.rightThumbstickButton?.value ?? 0,
+                    g.dpad.up.value,g.dpad.down.value,g.dpad.left.value,g.dpad.right.value,
+                    g.buttonHome?.value ?? 0]
+        let js = "window.__H4_NATIVE_PAD={id:'Xbox Wireless Controller (H4YZ1N)',index:0,connected:true,mapping:'standard',timestamp:performance.now(),axes:[\(g.leftThumbstick.xAxis.value),\(-g.leftThumbstick.yAxis.value),\(g.rightThumbstick.xAxis.value),\(-g.rightThumbstick.yAxis.value)],buttons:[\(btns.map{b($0)}.joined(separator: ","))]};"
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
     func playBoot() {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
