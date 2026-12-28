@@ -12,6 +12,7 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
     let webView: WKWebView
     @Published var loading = true
     @Published var controllerName: String? = nil
+    @Published var uaMode: String = UserDefaults.standard.string(forKey: "h4_ua") ?? "xbox"
 
     override init() {
         let config = WKWebViewConfiguration()
@@ -25,6 +26,13 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
            let js = try? String(contentsOf: url, encoding: .utf8) {
             let wrapped = """
             (function(){ try {
+              var ua = navigator.userAgent || '';
+              var tv = /Tizen|SMART-TV/i.test(ua);
+              var def = function(k,v){ try{ Object.defineProperty(navigator,k,{get:function(){return v;},configurable:true}); }catch(e){} };
+              def('platform', tv ? 'Linux armv7l' : 'Win32');
+              def('vendor', tv ? 'Samsung' : 'Google Inc.');
+              def('maxTouchPoints', 0);
+              try{ Object.defineProperty(navigator,'userAgentData',{get:function(){return {brands:[{brand: tv?'Samsung':'Microsoft Edge',version:'130'}],mobile:false,platform: tv?'Tizen':'Windows'};},configurable:true}); }catch(e){}
               if (!/(^|\\.)xbox\\.com$/.test(location.hostname)) return;
               if (window.__H4_BETTER_INJECTED__) return;
               window.__H4_BETTER_INJECTED__ = true;
@@ -41,7 +49,7 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         webView.scrollView.backgroundColor = .black
         webView.allowsBackForwardNavigationGestures = false
         // UA desktop pra o site liberar a experiencia completa
-        webView.customUserAgent = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36"
+        applyUA(reload: false)
 
         NotificationCenter.default.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main) { [weak self] note in
             if let c = note.object as? GCController { self?.controllerName = c.vendorName ?? "Controle" }
@@ -54,6 +62,13 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         loadPlay()
     }
 
+    static let uaXbox = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox One) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 Edge/44.18363.8131"
+    static let uaTV = "Mozilla/5.0 (SMART-TV; LINUX; Tizen 10.0) AppleWebKit/537.36 (KHTML, like Gecko) 130.0.6723.116/10.0 TV Safari/537.36"
+    func applyUA(reload: Bool = true) {
+        webView.customUserAgent = uaMode == "tv" ? Self.uaTV : Self.uaXbox
+        UserDefaults.standard.set(uaMode, forKey: "h4_ua")
+        if reload { loadPlay() }
+    }
     func loadPlay() {
         loading = true
         webView.load(URLRequest(url: URL(string: "https://xbox.com/pt-BR/play/")!))
@@ -101,6 +116,10 @@ struct ContentView: View {
                         Button("Play") { model.loadPlay() }
                         Button("Consoles") { model.loadConsoles() }
                         Button("Recarregar") { model.webView.reload() }
+                        Button(model.uaMode == "tv" ? "UA: TV Samsung" : "UA: Xbox") {
+                            model.uaMode = model.uaMode == "tv" ? "xbox" : "tv"
+                            model.applyUA()
+                        }
                         if let c = model.controllerName {
                             Text("🎮 \(c)").font(.caption2)
                         }
