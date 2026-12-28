@@ -2,16 +2,19 @@ import SwiftUI
 import WebKit
 import UIKit
 import GameController
+import AVFoundation
 
 // H4YZ1N Better Cloud iOS — abre xbox.com/pt-BR/play/ ja com o script injetado
 // Script embutido: H4YZ1N-Better-Cloud v9.8.1-domain (arquivo do Felipe)
 
 let kGreen = Color(red: 0.32, green: 0.69, blue: 0.26)
 
-final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate {
+final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
     let webView: WKWebView
     @Published var loading = true
     @Published var controllerName: String? = nil
+    var bootPlayer: AVAudioPlayer?
+    var clickPlayer: AVAudioPlayer?
     @Published var uaMode: String = UserDefaults.standard.string(forKey: "h4_ua") ?? "tv"
 
     override init() {
@@ -21,6 +24,9 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         config.defaultWebpagePreferences.allowsContentJavaScript = true
         config.preferences.javaScriptCanOpenWindowsAutomatically = true
 
+        // Sons: clique em qualquer botao/aba do painel toca click.wav
+        let clickJS = "document.addEventListener('click',function(e){try{var t=e.target;if(t.closest('button,.bx-tab,[role=button],a,input,select')){window.webkit.messageHandlers.h4sound.postMessage('click');}}catch(_){}},true);"
+        config.userContentController.addUserScript(WKUserScript(source: clickJS, injectionTime: .atDocumentEnd, forMainFrameOnly: false))
         // Injeta o Better Cloud no inicio de toda pagina do xbox.com
         if let url = Bundle.main.url(forResource: "better", withExtension: "js"),
            var js = try? String(contentsOf: url, encoding: .utf8) {
@@ -48,6 +54,8 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
 
         webView = WKWebView(frame: .zero, configuration: config)
         super.init()
+        config.userContentController.add(self, name: "h4sound")
+        playBoot()
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.scrollView.backgroundColor = .black
@@ -72,6 +80,19 @@ final class BetterModel: NSObject, ObservableObject, WKNavigationDelegate, WKUID
         webView.customUserAgent = uaMode == "tv" ? Self.uaTV : Self.uaXbox
         UserDefaults.standard.set(uaMode, forKey: "h4_ua")
         if reload { loadPlay() }
+    }
+    func playBoot() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        if let u = Bundle.main.url(forResource: "boot", withExtension: "wav") {
+            bootPlayer = try? AVAudioPlayer(contentsOf: u); bootPlayer?.play()
+        }
+        if let u = Bundle.main.url(forResource: "click", withExtension: "wav") {
+            clickPlayer = try? AVAudioPlayer(contentsOf: u); clickPlayer?.prepareToPlay()
+        }
+    }
+    func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.name == "h4sound" { clickPlayer?.currentTime = 0; clickPlayer?.play() }
     }
     func loadPlay() {
         loading = true
