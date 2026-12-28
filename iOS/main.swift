@@ -31,7 +31,21 @@ enum UAPreset: String, CaseIterable, Identifiable {
     }
 }
 
-final class Tab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate, WKUIDelegate {
+enum SearchEngine: String, CaseIterable, Identifiable {
+    case google = "Google"
+    case duck = "DuckDuckGo"
+    case bing = "Bing"
+    var id: String { rawValue }
+    func url(_ q: String) -> String {
+        switch self {
+        case .google: return searchEngine.url(q)
+        case .duck: return "https://duckduckgo.com/?q=" + q
+        case .bing: return "https://www.bing.com/search?q=" + q
+        }
+    }
+}
+
+final class Tab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
     let id = UUID()
     let webView: WKWebView
     @Published var title: String = "Nova aba"
@@ -87,6 +101,7 @@ final class Tab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate,
         }
     }
 
+    var searchEngine: SearchEngine = .google
     func load(_ text: String) {
         let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return }
@@ -97,7 +112,7 @@ final class Tab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate,
             if let u = URL(string: "https://" + t) { webView.load(URLRequest(url: u)) }
         } else {
             let q = t.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? t
-            if let u = URL(string: "https://www.google.com/search?q=" + q) {
+            if let u = URL(string: searchEngine.url(q)) {
                 webView.load(URLRequest(url: u))
             }
         }
@@ -108,6 +123,27 @@ final class Tab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate,
             onNavigate?(webView.title ?? u.absoluteString, u.absoluteString)
         }
     }
+
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse,
+                 decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        if navigationResponse.canShowMIMEType {
+            decisionHandler(.allow)
+        } else {
+            decisionHandler(.download)
+        }
+    }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        download.delegate = self
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse,
+                  suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!
+        let dest = docs.appendingPathComponent(suggestedFilename)
+        try? FileManager.default.removeItem(at: dest)
+        completionHandler(dest)
+    }
+    func downloadDidFinish(_ download: WKDownload) { }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) { }
 
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
@@ -127,6 +163,7 @@ final class BrowserModel: ObservableObject {
     @Published var blockTrackers: Bool = true
     @Published var suspendInactive: Bool = false
     @Published var zoom: Double = 1.0
+    @Published var searchEngine: SearchEngine = .google
     private var blockList: WKContentRuleList? = nil
 
     var active: Tab { tabs[min(activeIndex, max(tabs.count - 1, 0))] }
@@ -134,7 +171,16 @@ final class BrowserModel: ObservableObject {
     init() {
         loadSaved()
         compileBlockList { [weak self] in
-            self?.newTab(home: true)
+            guard let self else { return }
+            let saved = UserDefaults.standard.stringArray(forKey: "h4_session") ?? []
+            if saved.isEmpty {
+                self.newTab(home: true)
+            } else {
+                for url in saved.prefix(10) {
+                    self.newTab(request: URLRequest(url: URL(string: url)!))
+                }
+                self.activate(0)
+            }
         }
     }
 
@@ -160,8 +206,9 @@ final class BrowserModel: ObservableObject {
         let tab = Tab(blockList: blockTrackers ? blockList : nil)
         tab.webView.customUserAgent = uaPreset.value
         tab.webView.pageZoom = CGFloat(zoom)
+        tab.searchEngine = searchEngine
         tab.onNewWindow = { [weak self] req in self?.newTab(request: req) }
-        tab.onNavigate = { [weak self] title, url in self?.addHistory(title: title, url: url) }
+        tab.onNavigate = { [weak self] title, url in self?.addHistory(title: title, url: url); self?.saveSession() }
         tabs.append(tab)
         activate(tabs.count - 1)
         if let req = request {
@@ -197,6 +244,15 @@ final class BrowserModel: ObservableObject {
         }
     }
 
+    func saveSession() {
+        let urls = tabs.compactMap { $0.webView.url?.absoluteString }.filter { $0.hasPrefix("http") }
+        UserDefaults.standard.set(urls, forKey: "h4_session")
+    }
+    func applySearch() { for t in tabs { t.searchEngine = searchEngine } }
+    func findInPage(_ text: String) {
+        let q = text.replacingOccurrences(of: "'", with: "\\'")
+        active.webView.evaluateJavaScript("window.find('\(q)')", completionHandler: nil)
+    }
     func applyUA() {
         for t in tabs { t.webView.customUserAgent = uaPreset.value }
         active.webView.reload()
@@ -283,6 +339,8 @@ struct ContentView: View {
     @State private var showLibrary = false
     @State private var showSettings = false
     @State private var showShare = false
+    @State private var showFind = false
+    @State private var findText = ""
     @FocusState private var addressFocused: Bool
 
     var body: some View {
@@ -324,6 +382,16 @@ struct ContentView: View {
         .sheet(isPresented: $showTabs) { tabsSheet }
         .sheet(isPresented: $showLibrary) { librarySheet }
         .sheet(isPresented: $showSettings) { settingsSheet }
+        .sheet(isPresented: $showFind) {
+            NavigationView {
+                Form {
+                    TextField("Buscar nesta página...", text: $findText)
+                        .autocapitalization(.none).disableAutocorrection(true)
+                    Button("Buscar") { model.findInPage(findText) }
+                    Button("Próximo") { model.findInPage(findText) }
+                }.navigationTitle("Buscar na página")
+            }.preferredColorScheme(.dark).presentationDetents([.medium])
+        }
         .sheet(isPresented: $showShare) {
             if let u = URL(string: model.active.urlString) {
                 ShareSheet(items: [u])
@@ -392,6 +460,7 @@ struct ContentView: View {
             barButton("square.on.square", "\(model.tabs.count)") { showTabs = true }
             barButton("plus", "Aba") { model.newTab(home: true) }
             barButton("star", "Favoritos") { showLibrary = true }
+            barButton("magnifyingglass", "Buscar") { showFind = true }
             barButton("hammer.fill", "DevTools") { model.openDevTools() }
             barButton("square.and.arrow.up", "Compartilhar") { showShare = true }
             barButton("arrow.up.left.and.arrow.down.right", "Tela cheia") { fullscreen = true }
@@ -494,6 +563,11 @@ struct ContentView: View {
                     }
                     .onChange(of: model.uaPreset) { _ in model.applyUA() }
                 }
+                Section("Busca") {
+                    Picker("Buscador", selection: $model.searchEngine) {
+                        ForEach(SearchEngine.allCases) { e in Text(e.rawValue).tag(e) }
+                    }.onChange(of: model.searchEngine) { _ in model.applySearch() }
+                }
                 Section("Performance") {
                     Toggle("Bloquear rastreadores", isOn: $model.blockTrackers)
                         .onChange(of: model.blockTrackers) { _ in model.toggleBlockers() }
@@ -517,7 +591,7 @@ struct ContentView: View {
                     }
                 }
                 Section("Sobre") {
-                    Text("H4Browser iOS v1.0.0 — por H4YZ1N · @XzFelipeZs")
+                    Text("H4Browser iOS v1.1.0 — por H4YZ1N · @XzFelipeZs")
                     Text("Motor WebKit do iOS. RAM e JIT limitados pelo iOS; WebAssembly depende do WebKit — a tela inicial mostra o suporte real.")
                         .font(.caption).foregroundColor(.gray)
                 }
