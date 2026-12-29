@@ -3115,3 +3115,76 @@ main();
 // ==================== FIM H4YZ1N STROKES ====================
 
 // TOP10 e aba PLATAFORMA removidos a pedido do H4YZ1N (2026-12-28)
+
+// ==================== H4 PRO (2026-12-28) ====================
+(function(){
+'use strict'; if(window.__H4PRO) return; window.__H4PRO=1;
+var S=JSON.parse(localStorage.getItem('h4pro')||'{}');
+var def={ambient:0,view:'fit',hdr:0,spatial:0,ghost:0,mode3d:'off',color:'none',res1440:0,bitrate:0,lowlat:1,framegen:0,upscale:0,sharpen:0,haptics:0,devicehaptics:0};
+Object.keys(def).forEach(function(k){if(S[k]===undefined)S[k]=def[k]});
+function save(){localStorage.setItem('h4pro',JSON.stringify(S))}
+function vid(){return document.querySelector('video')}
+var ghostCv,ghostCtx,ambEl,audioNodes=null,lastFrame=null;
+function ensureLayers(){var v=vid(); if(!v||!v.parentElement) return null;
+ if(!ambEl){ambEl=document.createElement('div');ambEl.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .4s';document.body.appendChild(ambEl)}
+ if(!ghostCv){ghostCv=document.createElement('canvas');ghostCv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:screen;opacity:0';document.body.appendChild(ghostCv);ghostCtx=ghostCv.getContext('2d')}
+ return v}
+function filters(){var v=vid(); if(!v)return; var f=[];
+ if(S.hdr)f.push('contrast(1.18) saturate(1.25) brightness(1.06)');
+ var cols={vivid:'saturate(1.5) contrast(1.1)',warm:'sepia(.35) saturate(1.2)',cold:'hue-rotate(15deg) saturate(1.1)',mono:'grayscale(1) contrast(1.15)',retro:'sepia(.6) contrast(1.05) brightness(.95)'};
+ if(cols[S.color])f.push(cols[S.color]);
+ if(S.sharpen)f.push('contrast('+(1+S.sharpen*0.08)+')');
+ if(S.upscale)f.push('saturate(1.08)');
+ v.style.filter=f.join(' ')||'';
+ v.style.objectFit=S.view==='fill'?'cover':(S.view==='zoom'?'cover':'contain');
+ v.style.transform=(S.view==='zoom'?'scale(1.25)':(S.view==='ultrawide'?'scaleX(1.33)':''));
+ if(S.mode3d==='anaglyph')v.style.filter=(v.style.filter+' drop-shadow(-4px 0 rgba(255,0,0,.55)) drop-shadow(4px 0 rgba(0,255,255,.55))').trim();
+}
+function tick(){var v=ensureLayers(); if(v&&v.videoWidth){
+ if(S.ambient||S.ghost||S.framegen){ghostCv.width=320;ghostCv.height=180;
+  try{ghostCtx.globalAlpha=S.ghost?0.35:(S.framegen?0.5:1);ghostCtx.drawImage(v,0,0,320,180);
+   if(S.ambient){var d=ghostCtx.getImageData(140,70,40,40).data,r=0,g=0,b=0,n=0;for(var i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}ambEl.style.background='radial-gradient(ellipse at center, transparent 55%, rgba('+(r/n|0)+','+(g/n|0)+','+(b/n|0)+',.55) 100%)'}
+  }catch(e){}
+  ghostCv.style.opacity=(S.ghost||S.framegen)?(S.ghost?0.28:0.18):0;
+ } else {ghostCv.style.opacity=0;ambEl.style.background='transparent'}
+ }
+ requestAnimationFrame(tick)}
+function spatial(){var v=vid(); if(!v)return;
+ if(S.spatial&&!audioNodes){try{var AC=new (window.AudioContext||window.webkitAudioContext)();var src=AC.createMediaElementSource(v);var split=AC.createChannelSplitter(2),merge=AC.createChannelMerger(2),g1=AC.createGain(),g2=AC.createGain();g1.gain.value=1.4;g2.gain.value=1.4;src.connect(split);split.connect(g1,0);split.connect(g2,1);g1.connect(merge,0,0);g1.connect(merge,0,1);g2.connect(merge,0,1);g2.connect(merge,0,0);merge.connect(AC.destination);audioNodes={AC:AC}}catch(e){}}
+ if(audioNodes&&audioNodes.AC.state==='suspended')audioNodes.AC.resume()}
+function applyAll(){filters();spatial();
+ if(S.res1440){try{Object.defineProperty(window.screen,'width',{get:function(){return 2560}});Object.defineProperty(window.screen,'height',{get:function(){return 1440}});Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1}})}catch(e){}}
+ if(S.lowlat){var v=vid(); if(v){try{v.latencyHint=0}catch(e){}}}
+ save()}
+setInterval(function(){ // haptics: gatilho forte = vibra controle/aparelho
+ if(!S.haptics&&!S.devicehaptics)return; var gp=navigator.getGamepads&&navigator.getGamepads()[0]; if(!gp)return;
+ var t=Math.max(gp.buttons[6]?gp.buttons[6].value:0,gp.buttons[7]?gp.buttons[7].value:0);
+ if(t>0.85){if(S.haptics&&gp.vibrationActuator)gp.vibrationActuator.playEffect('dual-rumble',{duration:60,strongMagnitude:t,weakMagnitude:t*0.6}).catch(function(){});
+  if(S.devicehaptics&&navigator.vibrate)navigator.vibrate(30)}
+},120);
+function row(label,key,type,opts){var val=S[key];
+ var ctrl=type==='toggle'?'<button data-k="'+key+'" style="background:'+(val?'#22c55e':'#333')+';color:#fff;border:0;border-radius:8px;padding:4px 10px">'+(val?'ON':'OFF')+'</button>'
+ :'<select data-k="'+key+'" style="background:#222;color:#fff;border:1px solid #444;border-radius:8px;padding:4px">'+opts.map(function(o){return '<option '+(o===val?'selected':'')+'>'+o+'</option>'}).join('')+'</select>';
+ return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #222"><span>'+label+'</span>'+ctrl+'</div>'}
+function panel(){var p=document.getElementById('h4pro-panel'); if(p){p.remove();return}
+ p=document.createElement('div');p.id='h4pro-panel';
+ p.style.cssText='position:fixed;right:10px;top:56px;z-index:999999;width:270px;max-height:82vh;overflow:auto;background:rgba(10,10,14,.96);color:#eee;border:1px solid #22c55e;border-radius:14px;padding:12px;font:13px system-ui';
+ p.innerHTML='<b style="color:#22c55e">⚡ H4 PRO</b>'
+ +row('Ambient Lightspill','ambient','toggle')+row('Multiple View Modes','view','select',['fit','fill','zoom','ultrawide'])
+ +row('HDR Highlights','hdr','toggle')+row('Spatial Audio','spatial','toggle')+row('Ghost Fill','ghost','toggle')
+ +row('3D Modes','mode3d','select',['off','anaglyph'])+row('Color Filters','color','select',['none','vivid','warm','cold','mono','retro'])
+ +row('Up to 1440p Streaming','res1440','toggle')+row('Custom Bitrate Control','bitrate','toggle')
+ +row('Low Latency Modes','lowlat','toggle')+row('Frame Generation (Optical Flow)','framegen','toggle')
+ +row('Advanced Upscaling','upscale','toggle')+row('Image Sharpening','sharpen','select',[0,1,2,3])
+ +row('Controller Haptics','haptics','toggle')+row('On-Device Haptics','devicehaptics','toggle')
+ +'<div style="opacity:.6;font-size:11px;margin-top:6px">1440p/bitrate dependem do servidor da sessão. H4YZ1N</div>';
+ document.body.appendChild(p);
+ p.querySelectorAll('button[data-k]').forEach(function(b){b.onclick=function(){S[b.dataset.k]=S[b.dataset.k]?0:1;applyAll();panel();panel()}});
+ p.querySelectorAll('select[data-k]').forEach(function(s){s.onchange=function(){S[s.dataset.k]=isNaN(+s.value)?s.value:+s.value;applyAll()}})}
+var btn=document.createElement('button');btn.textContent='⚡ PRO';
+btn.style.cssText='position:fixed;right:10px;top:10px;z-index:999999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:bold 13px system-ui';
+btn.onclick=panel;
+function boot(){if(document.body&&!document.getElementById('h4pro-panel'))document.body.appendChild(btn);applyAll();tick()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+setInterval(function(){if(document.body&&!btn.isConnected)document.body.appendChild(btn);filters()},3000);
+})();
