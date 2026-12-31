@@ -2,7 +2,7 @@
 // @name         H4YZ1N-Better Cloud UNIFIED - Force Old Site + DLSS5 + RHI + GTA
 // @namespace    https://www.instagram.com/xzfelipezs
 // @version      9.8.1-h4yz1n-domain
-// @description  H4YZ1N-Better Cloud UNICO v9.8 — HUD TOP10 com BTR/PL/Ping REAIS via RTC getStats() quando o HUD do Better Cloud nao esta presente (sem dados, continua "—"; sem loop novo) — v9.7 — otimizado para PC/iOS/Android/Xbox Edge/Safari, bugs corrigidos, loops unificados, plataforma detectada — v9.6 — TOP10: perfis por jogo, replay 30s, HUD Ping/FPS/BTR/PL, botoes de toque, painel pelo controle, limite FPS, backup JSON, bateria do controle, teste de servidor, macros — v9.5 — KeyStrokes + ControlStrokes estilo Minecraft (teclado e controle na tela, com toggle) — BTR DESTRAVADO (sem trava de 5 Mb, com toggle para travar de novo) — BAIXO LAG (Veyra/DLSS5/RHI/XPAD/CONTROLE OFF por padrao, fix input lag) — migration/clear + DLSS 5 + RHI D3D11 + GTA V + XPAD + CONTROLE (deadzone/curva/sens) + FIX PL5/JIT1 (BTR destravado por padrao, jitterBuffer 120ms, trava de 5 Mb so como fallback) + GameSir fisico Tarantula Pro (swap fix) + XB-DIRECT/Oberon OFF por padrao + Fix 0x87e10022 (limpeza sem UA velho) + Safari Direct + pipeline Veyra (SR/CAS, NR, FXAA, cor, HDR, FG Lite) + Keeper v1.0 (manter aba viva no Edge do Xbox, com toggle no painel). 1 arquivo so. Funciona em Remote Play e Play na Nuvem. Por H4YZ1N (@xzfelipezs)
+// @description  H4YZ1N-Better Cloud UNICO v9.8 — HUD com BTR/PL/Ping REAIS via RTC getStats() quando o HUD do Better Cloud nao esta presente (sem dados, continua "—"; sem loop novo) — v9.7 — otimizado para PC/iOS/Android/Xbox Edge/Safari, bugs corrigidos, loops unificados, plataforma detectada — v9.6 —  perfis por jogo, replay 30s, HUD Ping/FPS/BTR/PL, botoes de toque, painel pelo controle, limite FPS, backup JSON, bateria do controle, teste de servidor, macros — v9.5 — KeyStrokes + ControlStrokes estilo Minecraft (teclado e controle na tela, com toggle) — BTR DESTRAVADO (sem trava de 5 Mb, com toggle para travar de novo) — BAIXO LAG (Veyra/DLSS5/RHI/XPAD/controle OFF por padrao, fix input lag) — migration/clear + DLSS 5 + RHI D3D11 + GTA V + XPAD + controle (deadzone/curva/sens) + FIX PL5/JIT1 (BTR destravado por padrao, jitterBuffer 120ms, trava de 5 Mb so como fallback) + GameSir fisico Tarantula Pro (swap fix) + XB-DIRECT/Oberon OFF por padrao + Fix 0x87e10022 (limpeza sem UA velho) + Safari Direct + pipeline Veyra (SR/CAS, NR, FXAA, cor, HDR, FG Lite) + Keeper v1.0 (manter aba viva no Edge do Xbox, com toggle no painel). 1 arquivo so. Funciona em Remote Play e Play na Nuvem. Por H4YZ1N (@xzfelipezs)
 // @author       H4YZ1N (@xzfelipezs)
 // @homepageURL  https://www.instagram.com/xzfelipezs
 // @supportURL   https://www.instagram.com/xzfelipezs
@@ -36,11 +36,12 @@
 "use strict";
 
 
-// ==================== H4YZ1N PLATAFORMA + LOOP COMPARTILHADO v9.7 ====================
+// ==================== H4YZ1N PERFIL + LOOP COMPARTILHADO v9.7 ====================
 // Detecta a plataforma UMA VEZ no inicio e aplica os padroes certos.
 // PC: qualidade e FPS. iOS/Safari: bateria e memoria, sem WebGL pesado.
 // Android: toque e bateria. Xbox Edge: BAIXO LAG, sem WebGL pesado.
-// O usuario pode trocar o perfil na aba PLATAFORMA do painel (sem recarregar).
+// O usuario pode trocar o perfil na aba perfil do painel (sem recarregar).
+if(!window.__H4_BETTER_LOADED){window.__H4_BETTER_LOADED=1;
 (function H4YZ1NPlatform(){
   'use strict';
   var ua = (navigator.userAgent || '');
@@ -104,15 +105,15 @@
       self.veyraCap = nP.veyraCap; self.dprCap = nP.dprCap;
       self.jitterMs = nP.jitterMs; self.hudMs = nP.hudMs;
       self.detectMs = nP.detectMs; self.gpMs = nP.gpMs; self.fg = nP.fg;
-      try { console.log('[H4YZ1N PLATAFORMA] perfil trocado: ' + nP.label); } catch (e) {}
+      try { console.log('[H4YZ1N PERFIL] perfil trocado: ' + nP.label); } catch (e) {}
       return np;
     }
   };
   window.H4YZ1N_GP = { get: getPad };
   window.H4YZ1N_BOOTWATCH = bootWatch;
-  try { console.log('%c[H4YZ1N PLATAFORMA]', 'color:#00ff88;font-weight:bold', 'detectado: ' + auto() + ' | perfil: ' + P.label + ' | veyraCap ' + P.veyraCap + ' | jitter ' + P.jitterMs + 'ms'); } catch (e) {}
+  try { console.log('%c[H4YZ1N PERFIL]', 'color:#00ff88;font-weight:bold', 'detectado: ' + auto() + ' | perfil: ' + P.label + ' | veyraCap ' + P.veyraCap + ' | jitter ' + P.jitterMs + 'ms'); } catch (e) {}
 })();
-// ==================== FIM H4YZ1N PLATAFORMA v9.7 ====================
+// ==================== FIM H4YZ1N PERFIL v9.7 ====================
 
 // ==================== H4YZ1N KEEPER v1.0 — INTEGRADO (sem painel proprio) ====================
 // Origem: H4YZ1N-Edge-Background-Keeper.user.js v1.0 (Edge do Xbox One S).
@@ -417,7 +418,7 @@
     setInterval(applyJitter, 5000);
     setTimeout(applyJitter, 2000);
     console.log('%c[H4YZ1N FIX PL/JIT]', 'color:#00ff88;font-weight:bold', (btrLocked() ? 'BTR travado em 5 Mb/s (fallback)' : 'BTR DESTRAVADO (livre)') + ' | jitterBuffer 120ms | RHI recomendado: D3D11 (WebCodecs)');
-    window.H4YZ1N_FIX_PL = { btrKbps: FIX_BTR_KBPS, jitterTargetMs: JIT_TARGET_MS, applyJitter: applyJitter, isLocked: btrLocked, isUnlocked: function () { return !btrLocked(); }, getPCs: function () { try { return _pcs.filter(function (pc) { try { return pc && pc.connectionState !== 'closed' && pc.connectionState !== 'failed'; } catch (e) { return true; } }); } catch (e) { return []; } } }; // v9.8: HUD TOP10 le getStats() destas PCs ja existentes
+    window.H4YZ1N_FIX_PL = { btrKbps: FIX_BTR_KBPS, jitterTargetMs: JIT_TARGET_MS, applyJitter: applyJitter, isLocked: btrLocked, isUnlocked: function () { return !btrLocked(); }, getPCs: function () { try { return _pcs.filter(function (pc) { try { return pc && pc.connectionState !== 'closed' && pc.connectionState !== 'failed'; } catch (e) { return true; } }); } catch (e) { return []; } } }; // v9.8: HUD le getStats() destas PCs ja existentes
   } catch(e){ console.error('[H4YZ1N FIX PL]', e); }
 })();
 // ==================== FIM FIX PL / JIT 1 + BTR DESTRAVADO v9.4 ====================
@@ -456,13 +457,13 @@
 // b=AS:30000 (30 Mbps) POR CIMA do fix PL5 (b=AS:5000). O servidor tentava
 // 30 Mb, o link do Xbox One nao aguentava, PL subia p/ 7.1% e o servidor
 // derrubava o BTR p/ 0.5 Mbps. Alem disso Veyra (WebGL por frame), DLSS5
-// (filtro CSS por frame), XPAD + CONTROLE (2 patches em getGamepads, com
+// (filtro CSS por frame), XPAD + controle (2 patches em getGamepads, com
 // suavizacao que atrasa o eixo) rodavam juntos por padrao.
 // v9.4: BAIXO LAG ligado = tudo pesado OFF. O BTR NAO e mais travado pelo
 // BAIXO LAG: com o BTR destravado (padrao), o bitrate fica livre mesmo com
 // BAIXO LAG ON. Desligar o BAIXO LAG nao liga nada sozinho: cada recurso
 // volta so pelo seu toggle.
-// Ligar Veyra / DLSS5 / XPAD / CONTROLE na mao desliga o BAIXO LAG.
+// Ligar Veyra / DLSS5 / XPAD / controle na mao desliga o BAIXO LAG.
 (function H4YZ1NLowLag() {
   'use strict';
   var KEY = 'h4yz1n_lowlag';
@@ -470,7 +471,7 @@
   function save(on) { try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) {} }
   function syncUI(on) {
     try { var sw = document.getElementById('bx-lowlag-switch'); if (sw) { if (on) sw.classList.add('on'); else sw.classList.remove('on'); } } catch (e) {}
-    try { var st = document.getElementById('bx-lowlag-status'); if (st) st.textContent = on ? 'ON — Veyra, DLSS5, RHI, XPAD e CONTROLE desligados. BTR destravado (livre).' : 'OFF — recursos pesados podem ser ligados um por um nos seus toggles.'; } catch (e) {}
+    try { var st = document.getElementById('bx-lowlag-status'); if (st) st.textContent = on ? 'ON — Veyra, DLSS5, RHI, XPAD e controle desligados. BTR destravado (livre).' : 'OFF — recursos pesados podem ser ligados um por um nos seus toggles.'; } catch (e) {}
   }
   window.H4YZ1N_LOWLAG = {
     enabled: read(),
@@ -482,7 +483,7 @@
         try { if (window.BX_VEYRA && window.BX_VEYRA.state) { window.BX_VEYRA.state.enabled = false; window.BX_VEYRA.save(); } } catch (e) {}
         try { var c = document.getElementById('bx-veyra-canvas'); if (c) c.style.display = 'none'; } catch (e) {}
         try { if (window.__H4YZ1N_DUAL_SET_LOWLAG) window.__H4YZ1N_DUAL_SET_LOWLAG(true); } catch (e) {}
-        try { if (window.H4YZ1N_CONTROLE) window.H4YZ1N_CONTROLE.set('enabled', false); } catch (e) {}
+        try { if (window.H4YZ1N_controle) window.H4YZ1N_controle.set('enabled', false); } catch (e) {}
         try {
           document.querySelectorAll('video,canvas').forEach(function (el) {
             if (el.id === 'bx-veyra-canvas') return;
@@ -501,7 +502,7 @@
 
 // ==================== H4YZ1N UNICO v9 - ADICIONAIS SEGUROS ====================
 // O que foi MERGIDO e o que NAO foi (revisado):
-// MERGIDO: v8 CONTROLE + FIX PL5/JIT1 + GameSir fisico (swap fix, sem override) + XB-DIRECT/Oberon OFF + Fix 0x87e10022 (limpeza)
+// MERGIDO: v8 controle + FIX PL5/JIT1 + GameSir fisico (swap fix, sem override) + XB-DIRECT/Oberon OFF + Fix 0x87e10022 (limpeza)
 // NAO MERGIDO verbatim (quebraria o xCloud):
 //  - Xbox Nativo UA IE10 (MSIE 10 / Trident) -> xbox.com/play bloqueia navegador velho, quebra stream. NAO usado.
 //  - Fix 0x87e10022 UA Edge 18 / Chrome 64 -> UA de 2018, xCloud exige Edge moderno. NAO usado. O fix certo e limpeza abaixo.
@@ -1284,7 +1285,7 @@ main();
   function createEmptyGamepad() {
     return { id: 'Xbox 360 Controller', index: 0, connected: true, timestamp: performance.now(), mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, function () { return { pressed: false, touched: false, value: 0 }; }), hapticActuators: [] };
   }
-  // ==================== XPAD — TECLADO + MOUSE VIRAM CONTROLE XBOX ====================
+  // ==================== XPAD — TECLADO + MOUSE VIRAM controle XBOX ====================
   // Como funciona: o xCloud / Remote Play lê o controle por navigator.getGamepads().
   // O XPAD cria um controle virtual no slot 0 e traduz teclado + mouse + toque p/ ele.
   // Funciona nos 2 modos (video = nuvem, canvas = Remote) porque os 2 usam a mesma API.
@@ -1664,7 +1665,7 @@ main();
   // (acontece nos 2 modos ao trocar de jogo/modo — era o que matava o cheat no Remote)
   function installGamepadPatch() {
     try {
-      if (navigator.getGamepads && navigator.getGamepads._h4yz1nXpad) return; // v9.7: flag propria (antes usava _bxDualPatched, que o CONTROLE tambem marcava — o XPAD as vezes nem instalava)
+      if (navigator.getGamepads && navigator.getGamepads._h4yz1nXpad) return; // v9.7: flag propria (antes usava _bxDualPatched, que o controle tambem marcava — o XPAD as vezes nem instalava)
       var base = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : origGetGamepads;
       // Guarda o original REAL (sem o nosso patch) para não encadear patches
       if (!navigator.getGamepads._bxDualOriginal) origGetGamepads = base;
@@ -1812,8 +1813,8 @@ main();
       '<div id="bx-content-lowlag" class="bx-tab-content">' +
         '<div class="bx-section-title">⚡ BAIXO LAG — ZERO INPUT LAG</div>' +
         '<div class="bx-control"><label>Baixo Lag (ligado por padrão)</label><div class="bx-switch on" id="bx-lowlag-switch"></div></div>' +
-        '<div id="bx-lowlag-status" style="font-size:11px;color:#00ff88;padding:8px;background:#111;border:1px solid #222;border-radius:10px;margin-bottom:8px;">ON — Veyra, DLSS5, RHI, XPAD e CONTROLE desligados. BTR destravado (livre).</div>' +
-        '<div style="font-size:10px;color:#aaa;padding:8px;background:#111;border:1px solid #222;border-radius:10px;line-height:1.5;">Por que lagava: o painel subia o bitrate p/ 30 Mbps por cima do fix de 5 Mb, o servidor perdia pacotes (PL 7.1%) e derrubava o BTR p/ 0.5 Mbps. Veyra copiava o vídeo por frame em WebGL e DLSS5 / XPAD / CONTROLE rodavam juntos.<br><br>Na v9.4 o BTR foi destravado: sem a trava de 5 Mb, o servidor negocia o bitrate livre. Se o PL voltar a subir, desligue o BTR destravado na aba GERAL para travar de novo em 5 Mb.<br><br>Com BAIXO LAG ON, o controle físico passa direto, sem curva nem suavização. Desligue o BAIXO LAG e ligue Veyra / DLSS5 / XPAD / CONTROLE um por um, se quiser — ligar qualquer um deles desliga o BAIXO LAG sozinho.</div>' +
+        '<div id="bx-lowlag-status" style="font-size:11px;color:#00ff88;padding:8px;background:#111;border:1px solid #222;border-radius:10px;margin-bottom:8px;">ON — Veyra, DLSS5, RHI, XPAD e controle desligados. BTR destravado (livre).</div>' +
+        '<div style="font-size:10px;color:#aaa;padding:8px;background:#111;border:1px solid #222;border-radius:10px;line-height:1.5;">Por que lagava: o painel subia o bitrate p/ 30 Mbps por cima do fix de 5 Mb, o servidor perdia pacotes (PL 7.1%) e derrubava o BTR p/ 0.5 Mbps. Veyra copiava o vídeo por frame em WebGL e DLSS5 / XPAD / controle rodavam juntos.<br><br>Na v9.4 o BTR foi destravado: sem a trava de 5 Mb, o servidor negocia o bitrate livre. Se o PL voltar a subir, desligue o BTR destravado na aba GERAL para travar de novo em 5 Mb.<br><br>Com BAIXO LAG ON, o controle físico passa direto, sem curva nem suavização. Desligue o BAIXO LAG e ligue Veyra / DLSS5 / XPAD / controle um por um, se quiser — ligar qualquer um deles desliga o BAIXO LAG sozinho.</div>' +
         '<button id="btn-lowlag-test" style="width:100%; padding:10px; background:#00ff88; color:#000; border:none; border-radius:10px; font-weight:800; margin-top:8px; cursor:pointer;">📶 TESTAR BTR AGORA (reaplica jitter 120ms)</button>' +
       '</div>' +
       '<div id="bx-content-dlss" class="bx-tab-content">' +
@@ -1840,7 +1841,7 @@ main();
         '<div id="gta-list"></div>' +
       '</div>' +
       '<div id="bx-content-xpad" class="bx-tab-content">' +
-        '<div class="bx-section-title">XPAD — TECLADO + MOUSE VIRAM CONTROLE</div>' +
+        '<div class="bx-section-title">XPAD — TECLADO + MOUSE VIRAM controle</div>' +
         '<div style="font-size:10px; color:#888; padding:0 0 8px;">Funciona em Remote (canvas) e Nuvem (video). Se um controle físico estiver conectado, o XPAD cede o slot 0 — ligue "Forçar XPAD" p/ passar por cima dele.</div>' +
         '<div class="bx-control"><label>XPAD ligado</label><div class="bx-switch on" id="sw-xpad"></div></div>' +
         '<div class="bx-control"><label>Forçar XPAD (mesmo com controle físico)</label><div class="bx-switch" id="sw-xpad-force"></div></div>' +
@@ -1914,7 +1915,7 @@ main();
         swLow.classList.toggle('on');
         var on = swLow.classList.contains('on');
         if (window.H4YZ1N_LOWLAG_SET) window.H4YZ1N_LOWLAG_SET(on);
-        if (lowStatus) lowStatus.textContent = on ? 'ON — Veyra, DLSS5, RHI, XPAD e CONTROLE desligados. BTR destravado (livre).' : 'OFF — recursos pesados podem ser ligados um por um nos seus toggles.';
+        if (lowStatus) lowStatus.textContent = on ? 'ON — Veyra, DLSS5, RHI, XPAD e controle desligados. BTR destravado (livre).' : 'OFF — recursos pesados podem ser ligados um por um nos seus toggles.';
         statusEl.textContent = 'BAIXO LAG ' + (on ? 'LIGADO' : 'DESLIGADO') + ' — ' + getModeLabel(getBxMode());
       };
     }
@@ -2682,10 +2683,10 @@ main();
 
 
 
-// Funcao CONTROLE removida a pedido do H4YZ1N (2026-12-28) - controle fisico passa direto
+// Funcao controle removida a pedido do H4YZ1N (2026-12-28) - controle fisico passa direto
 
 // ==================== H4YZ1N KEEPER — ABA NO PAINEL DO BETTER CLOUD ====================
-// Segue o mesmo padrao das abas VEYRA e CONTROLE: injeta uma aba KEEPER em
+// Segue o mesmo padrao das abas VEYRA e controle: injeta uma aba KEEPER em
 // #bx-unified-panel, com o mesmo switch (.bx-switch), dentro dos limites do
 // painel. NAO cria painel flutuante proprio (nada de #h4yz1n-keeper).
 // Funciona com controle e teclado: o switch tem tabindex e responde a
@@ -2788,7 +2789,7 @@ main();
 // do painel. Padrao: OFF nos dois, para nao voltar o input lag da v9.3.
 // Quando o XPAD mapeia teclado para gamepad, o ControlStrokes acende o botao
 // correspondente tambem, porque ele le o mesmo navigator.getGamepads() ja
-// com o patch do XPAD / CONTROLE. Overlay com pointer-events none, nao
+// com o patch do XPAD / controle. Overlay com pointer-events none, nao
 // bloqueia o jogo. Funciona com controle e teclado.
 (function H4YZ1NStrokes() {
   'use strict';
@@ -3073,7 +3074,7 @@ main();
     var content = el('div', 'bx-tab-content');
     content.id = 'bx-content-strokes';
     var sec = function (t) { content.appendChild(el('div', 'bx-section-title', t)); };
-    sec('⌨️ STROKES — TECLAS E CONTROLE NA TELA');
+    sec('⌨️ STROKES — TECLAS E controle NA TELA');
     var note = el('div', '', '<b>Estilo Minecraft:</b> as teclas WASD, Espaço, Shift e os cliques LMB / RMB acendem quando você aperta. No controle, A B X Y, LB RB, LT RT, D-pad, Start / Back e os sticks acendem na hora. Quando o XPAD mapeia teclado para controle, o botão do controle acende junto.');
     note.style.cssText = 'font-size:10px;color:#aaa;padding:8px;background:#0f1a12;border:1px solid #1e3a2a;border-radius:10px;margin-bottom:8px;line-height:1.45;';
     content.appendChild(note);
@@ -3114,77 +3115,6 @@ main();
 })();
 // ==================== FIM H4YZ1N STROKES ====================
 
-// TOP10 e aba PLATAFORMA removidos a pedido do H4YZ1N (2026-12-28)
+// TOP10 e aba perfil removidos a pedido do H4YZ1N (2026-12-28)
 
-// ==================== H4 PRO (2026-12-28) ====================
-(function(){
-'use strict'; if(window.__H4PRO) return; window.__H4PRO=1;
-var S=JSON.parse(localStorage.getItem('h4pro')||'{}');
-var def={ambient:0,view:'fit',hdr:0,spatial:0,ghost:0,mode3d:'off',color:'none',res1440:0,bitrate:0,lowlat:1,framegen:0,upscale:0,sharpen:0,haptics:0,devicehaptics:0};
-Object.keys(def).forEach(function(k){if(S[k]===undefined)S[k]=def[k]});
-function save(){localStorage.setItem('h4pro',JSON.stringify(S))}
-function vid(){return document.querySelector('video')}
-var ghostCv,ghostCtx,ambEl,audioNodes=null,lastFrame=null;
-function ensureLayers(){var v=vid(); if(!v||!v.parentElement) return null;
- if(!ambEl){ambEl=document.createElement('div');ambEl.style.cssText='position:fixed;inset:0;z-index:0;pointer-events:none;transition:background .4s';document.body.appendChild(ambEl)}
- if(!ghostCv){ghostCv=document.createElement('canvas');ghostCv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;mix-blend-mode:screen;opacity:0';document.body.appendChild(ghostCv);ghostCtx=ghostCv.getContext('2d')}
- return v}
-function filters(){var v=vid(); if(!v)return; var f=[];
- if(S.hdr)f.push('contrast(1.18) saturate(1.25) brightness(1.06)');
- var cols={vivid:'saturate(1.5) contrast(1.1)',warm:'sepia(.35) saturate(1.2)',cold:'hue-rotate(15deg) saturate(1.1)',mono:'grayscale(1) contrast(1.15)',retro:'sepia(.6) contrast(1.05) brightness(.95)'};
- if(cols[S.color])f.push(cols[S.color]);
- if(S.sharpen)f.push('contrast('+(1+S.sharpen*0.08)+')');
- if(S.upscale)f.push('saturate(1.08)');
- v.style.filter=f.join(' ')||'';
- v.style.objectFit=S.view==='fill'?'cover':(S.view==='zoom'?'cover':'contain');
- v.style.transform=(S.view==='zoom'?'scale(1.25)':(S.view==='ultrawide'?'scaleX(1.33)':''));
- if(S.mode3d==='anaglyph')v.style.filter=(v.style.filter+' drop-shadow(-4px 0 rgba(255,0,0,.55)) drop-shadow(4px 0 rgba(0,255,255,.55))').trim();
 }
-function tick(){var v=ensureLayers(); if(v&&v.videoWidth){
- if(S.ambient||S.ghost||S.framegen){ghostCv.width=320;ghostCv.height=180;
-  try{ghostCtx.globalAlpha=S.ghost?0.35:(S.framegen?0.5:1);ghostCtx.drawImage(v,0,0,320,180);
-   if(S.ambient){var d=ghostCtx.getImageData(140,70,40,40).data,r=0,g=0,b=0,n=0;for(var i=0;i<d.length;i+=16){r+=d[i];g+=d[i+1];b+=d[i+2];n++}ambEl.style.background='radial-gradient(ellipse at center, transparent 55%, rgba('+(r/n|0)+','+(g/n|0)+','+(b/n|0)+',.55) 100%)'}
-  }catch(e){}
-  ghostCv.style.opacity=(S.ghost||S.framegen)?(S.ghost?0.28:0.18):0;
- } else {ghostCv.style.opacity=0;ambEl.style.background='transparent'}
- }
- requestAnimationFrame(tick)}
-function spatial(){var v=vid(); if(!v)return;
- if(S.spatial&&!audioNodes){try{var AC=new (window.AudioContext||window.webkitAudioContext)();var src=AC.createMediaElementSource(v);var split=AC.createChannelSplitter(2),merge=AC.createChannelMerger(2),g1=AC.createGain(),g2=AC.createGain();g1.gain.value=1.4;g2.gain.value=1.4;src.connect(split);split.connect(g1,0);split.connect(g2,1);g1.connect(merge,0,0);g1.connect(merge,0,1);g2.connect(merge,0,1);g2.connect(merge,0,0);merge.connect(AC.destination);audioNodes={AC:AC}}catch(e){}}
- if(audioNodes&&audioNodes.AC.state==='suspended')audioNodes.AC.resume()}
-function applyAll(){filters();spatial();
- if(S.res1440){try{Object.defineProperty(window.screen,'width',{get:function(){return 2560}});Object.defineProperty(window.screen,'height',{get:function(){return 1440}});Object.defineProperty(window,'devicePixelRatio',{get:function(){return 1}})}catch(e){}}
- if(S.lowlat){var v=vid(); if(v){try{v.latencyHint=0}catch(e){}}}
- save()}
-setInterval(function(){ // haptics: gatilho forte = vibra controle/aparelho
- if(!S.haptics&&!S.devicehaptics)return; var gp=navigator.getGamepads&&navigator.getGamepads()[0]; if(!gp)return;
- var t=Math.max(gp.buttons[6]?gp.buttons[6].value:0,gp.buttons[7]?gp.buttons[7].value:0);
- if(t>0.85){if(S.haptics&&gp.vibrationActuator)gp.vibrationActuator.playEffect('dual-rumble',{duration:60,strongMagnitude:t,weakMagnitude:t*0.6}).catch(function(){});
-  if(S.devicehaptics&&navigator.vibrate)navigator.vibrate(30)}
-},120);
-function row(label,key,type,opts){var val=S[key];
- var ctrl=type==='toggle'?'<button data-k="'+key+'" style="background:'+(val?'#22c55e':'#333')+';color:#fff;border:0;border-radius:8px;padding:4px 10px">'+(val?'ON':'OFF')+'</button>'
- :'<select data-k="'+key+'" style="background:#222;color:#fff;border:1px solid #444;border-radius:8px;padding:4px">'+opts.map(function(o){return '<option '+(o===val?'selected':'')+'>'+o+'</option>'}).join('')+'</select>';
- return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid #222"><span>'+label+'</span>'+ctrl+'</div>'}
-function panel(){var p=document.getElementById('h4pro-panel'); if(p){p.remove();return}
- p=document.createElement('div');p.id='h4pro-panel';
- p.style.cssText='position:fixed;right:10px;top:56px;z-index:999999;width:270px;max-height:82vh;overflow:auto;background:rgba(10,10,14,.96);color:#eee;border:1px solid #22c55e;border-radius:14px;padding:12px;font:13px system-ui';
- p.innerHTML='<b style="color:#22c55e">⚡ H4 PRO</b>'
- +row('Ambient Lightspill','ambient','toggle')+row('Multiple View Modes','view','select',['fit','fill','zoom','ultrawide'])
- +row('HDR Highlights','hdr','toggle')+row('Spatial Audio','spatial','toggle')+row('Ghost Fill','ghost','toggle')
- +row('3D Modes','mode3d','select',['off','anaglyph'])+row('Color Filters','color','select',['none','vivid','warm','cold','mono','retro'])
- +row('Up to 1440p Streaming','res1440','toggle')+row('Custom Bitrate Control','bitrate','toggle')
- +row('Low Latency Modes','lowlat','toggle')+row('Frame Generation (Optical Flow)','framegen','toggle')
- +row('Advanced Upscaling','upscale','toggle')+row('Image Sharpening','sharpen','select',[0,1,2,3])
- +row('Controller Haptics','haptics','toggle')+row('On-Device Haptics','devicehaptics','toggle')
- +'<div style="opacity:.6;font-size:11px;margin-top:6px">1440p/bitrate dependem do servidor da sessão. H4YZ1N</div>';
- document.body.appendChild(p);
- p.querySelectorAll('button[data-k]').forEach(function(b){b.onclick=function(){S[b.dataset.k]=S[b.dataset.k]?0:1;applyAll();panel();panel()}});
- p.querySelectorAll('select[data-k]').forEach(function(s){s.onchange=function(){S[s.dataset.k]=isNaN(+s.value)?s.value:+s.value;applyAll()}})}
-var btn=document.createElement('button');btn.textContent='⚡ PRO';
-btn.style.cssText='position:fixed;right:10px;top:10px;z-index:999999;background:#16a34a;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:bold 13px system-ui';
-btn.onclick=panel;
-function boot(){if(document.body&&!document.getElementById('h4pro-panel'))document.body.appendChild(btn);applyAll();tick()}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-setInterval(function(){if(document.body&&!btn.isConnected)document.body.appendChild(btn);filters()},3000);
-})();
